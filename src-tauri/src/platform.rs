@@ -81,6 +81,32 @@ pub fn install_unified_toolbar(window: &tauri::WebviewWindow) {
     let _ = window;
 }
 
+/// Hides the empty toolbar in full screen, where macOS would otherwise draw it as
+/// an opaque strip over the page's own toolbar. Must be called on the main thread.
+pub fn sync_toolbar_visibility(window: &tauri::WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2::MainThreadMarker;
+        use objc2_app_kit::{NSWindow, NSWindowStyleMask};
+
+        if MainThreadMarker::new().is_none() {
+            return;
+        }
+        let Ok(ptr) = window.ns_window() else { return };
+        // SAFETY: valid NSWindow pointer, used on the main thread (checked above).
+        let window = unsafe { &*(ptr as *const NSWindow) };
+        let Some(toolbar) = window.toolbar() else {
+            return;
+        };
+        let visible = !window.styleMask().contains(NSWindowStyleMask::FullScreen);
+        if toolbar.isVisible() != visible {
+            toolbar.setVisible(visible);
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = window;
+}
+
 /// Where macOS put the title bar and window buttons, in points from the
 /// window's top-left, so the page can line its own toolbar up with them.
 #[derive(Clone, Copy, Debug, serde::Serialize)]
@@ -98,12 +124,21 @@ pub fn window_chrome(window: &tauri::WebviewWindow) -> Option<WindowChrome> {
     #[cfg(target_os = "macos")]
     {
         use objc2::MainThreadMarker;
-        use objc2_app_kit::{NSWindow, NSWindowButton};
+        use objc2_app_kit::{NSWindow, NSWindowButton, NSWindowStyleMask};
 
         MainThreadMarker::new()?;
         let ptr = window.ns_window().ok()?;
         // SAFETY: valid NSWindow pointer, used on the main thread (checked above).
         let window = unsafe { &*(ptr as *const NSWindow) };
+        if window.styleMask().contains(NSWindowStyleMask::FullScreen) {
+            // The buttons are in another, usually hidden, window: there's nothing to
+            // line up with, so keep the usual toolbar height (see app.css).
+            return Some(WindowChrome {
+                titlebar_height: 0.0,
+                controls_end: 0.0,
+                controls_center_y: 26.0,
+            });
+        }
         let frame = window.frame();
         let zoom = window.standardWindowButton(NSWindowButton::ZoomButton)?;
         let button = zoom.convertRect_toView(zoom.bounds(), None);

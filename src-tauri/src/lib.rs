@@ -107,6 +107,12 @@ pub fn run() {
                 menu::refresh(app);
             }
             WindowEvent::Focused(true) => menu::refresh(app),
+            // Entering and leaving full screen both resize the window.
+            WindowEvent::Resized(_) => {
+                if let Some(window) = app.get_webview_window(&label) {
+                    platform::sync_toolbar_visibility(&window);
+                }
+            }
             _ => {}
         },
         _ => {}
