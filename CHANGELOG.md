@@ -2,6 +2,11 @@
 
 Downloads for every version are on the [releases page](https://github.com/mmmikael/mdviewer/releases).
 
+## 0.3.3 — 2026-12-24
+
+- **Full screen.** The document no longer disappears in full screen, and the title and toolbar buttons stay visible.
+- **Live reload keeps your place.** When text is added or removed above what you're reading, the document no longer shifts under you.
+
 ## 0.3.2 — 2026-10-24
 
 - **TL;DR as a diagram.** A List / Diagram switch in the summary card draws the whole document as a Mermaid flowchart, mind map or timeline. Its nodes link to their sections. A diagram that can't be drawn gets one automatic retry.
