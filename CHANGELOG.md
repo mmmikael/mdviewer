@@ -2,6 +2,10 @@
 
 Downloads for every version are on the [releases page](https://github.com/mmmikael/mdviewer/releases).
 
+## 0.3.4 — 2026-12-24
+
+- **Copying Chinese, accented and other non-ASCII text** no longer pastes as garbage, from the Copy buttons and links as well as Copy as Rich Text.
+
 ## 0.3.3 — 2026-12-24
 
 - **Full screen.** The document no longer disappears in full screen, and the title and toolbar buttons stay visible.
