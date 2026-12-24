@@ -160,7 +160,13 @@ pub fn copy_to_clipboard(text: &str) -> std::io::Result<()> {
     use std::io::Write;
     use std::process::{Command, Stdio};
 
-    let mut child = Command::new("pbcopy").stdin(Stdio::piped()).spawn()?;
+    // Apps launched from Finder have no LANG, and pbcopy then reads its input
+    // as MacRoman, turning anything non-ASCII (Chinese, accents…) into garbage.
+    let mut child = Command::new("pbcopy")
+        .env("LANG", "en_US.UTF-8")
+        .env("LC_CTYPE", "UTF-8")
+        .stdin(Stdio::piped())
+        .spawn()?;
     child
         .stdin
         .take()

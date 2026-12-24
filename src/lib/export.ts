@@ -146,5 +146,7 @@ export async function clipboardHtml(root: ParentNode): Promise<string> {
     if (display && wrapper?.matches("p.katex-block") && wrapper.childElementCount === 1) wrapper.replaceWith(replacement);
     else math.replaceWith(replacement);
   }
-  return container.innerHTML;
+  // Without a charset, apps reading the HTML pasteboard (Pages, Mail, Notes…)
+  // fall back to a legacy encoding and garble non-ASCII text such as Chinese.
+  return `<meta charset="utf-8">${container.innerHTML}`;
 }
